@@ -26,7 +26,8 @@ import {
   LogOut,
   LogIn,
   User as UserIcon,
-  AlertCircle
+  AlertCircle,
+  Download
 } from 'lucide-react';
 import { generateDailySloka, SlokaData } from './services/geminiService';
 import { 
@@ -198,6 +199,278 @@ export default function App() {
     const shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}`;
     window.open(shareUrl, '_blank');
     handleCopy(text, 'fb');
+  };
+
+  const handleDownload = () => {
+    if (!sloka) return;
+
+    const htmlContent = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Krishna Whispers - Chapter ${sloka.chapter}, Verse ${sloka.verse}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #fdfbf7;
+            --stone-800: #1c1917;
+            --stone-700: #44403c;
+            --stone-600: #57534e;
+            --stone-500: #78716c;
+            --stone-400: #a8a29e;
+            --stone-200: #e7e5e4;
+            --stone-100: #f5f2ed;
+            --orange-50: #fffaf3;
+            --orange-100: #ffedd5;
+            --orange-400: #fb923c;
+            --orange-600: #ea580c;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--stone-700);
+            line-height: 1.6;
+            margin: 0;
+            padding: 60px 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 48px;
+            color: var(--stone-800);
+            margin: 0 0 10px;
+        }
+        .subtitle {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 18px;
+            color: var(--stone-500);
+        }
+        .glass-card {
+            background: white;
+            border-radius: 32px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+            border: 1px solid var(--stone-100);
+            margin-bottom: 30px;
+        }
+        .verse-header {
+            color: var(--stone-400);
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .section-title {
+            color: var(--stone-400);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            margin-bottom: 16px;
+            font-weight: 600;
+            text-align: center;
+        }
+        .sanskrit {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            color: var(--stone-800);
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .divider {
+            height: 1px;
+            width: 80px;
+            background-color: var(--stone-200);
+            margin: 0 auto 40px;
+        }
+        .meaning {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 22px;
+            color: var(--stone-700);
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .reflection {
+            background-color: var(--orange-50);
+            padding: 24px;
+            border-radius: 16px;
+            border: 1px solid var(--orange-100);
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 18px;
+            color: var(--stone-600);
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        @media (max-width: 600px) {
+            .grid { grid-template-columns: 1fr; }
+        }
+        .action-card {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            border: 1px solid var(--stone-100);
+        }
+        .action-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+        .action-content {
+            background-color: rgba(255,255,255,0.4);
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-style: italic;
+            font-family: 'Playfair Display', serif;
+        }
+        .prompt-section {
+            margin-bottom: 30px;
+        }
+        .prompt-card {
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            border: 1px solid var(--stone-100);
+            margin-bottom: 12px;
+        }
+        .sources-card {
+            background: rgba(245, 242, 237, 0.2);
+            border-radius: 24px;
+            padding: 32px;
+            border: 1px solid rgba(245, 242, 237, 0.5);
+        }
+        .source-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            background: rgba(255,255,255,0.4);
+            border-radius: 16px;
+            margin-bottom: 12px;
+            text-decoration: none;
+            color: inherit;
+        }
+        .footer {
+            margin-top: 60px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--stone-400);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Krishna Whispers</h1>
+            <div class="subtitle">"A daily moment of inspiration, a gentle reminder from the heart of the Gita."</div>
+        </header>
+
+        <div class="glass-card">
+            <div class="verse-header">Chapter ${sloka.chapter}, Verse ${sloka.verse}</div>
+            
+            <div class="section-title">Sanskrit Sloka</div>
+            <div class="sanskrit">${sloka.sanskrit}</div>
+            
+            <div class="divider"></div>
+            
+            <div class="section-title">The Essence</div>
+            <div class="meaning">"${sloka.meaning}"</div>
+            
+            <div class="reflection">
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                    <span style="color: var(--orange-400);">❤</span>
+                    <span style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; font-family: 'Inter', sans-serif;">A Gentle Whisper</span>
+                </div>
+                ${sloka.reflection}
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="action-card">
+                <div class="action-header">Facebook Post</div>
+                <div class="action-content">${sloka.facebookPost}</div>
+            </div>
+            <div class="action-card">
+                <div class="action-header">Instagram Caption</div>
+                <div class="action-content">${sloka.instagramContent}</div>
+            </div>
+            <div class="action-card">
+                <div class="action-header">WhatsApp Status</div>
+                <div class="action-content">${sloka.whatsappStatusContent}</div>
+            </div>
+            <div class="action-card">
+                <div class="action-header">X (Twitter)</div>
+                <div class="action-content">${sloka.meaning} #KrishnaWhispers #GitaWisdom</div>
+            </div>
+        </div>
+
+        <div class="prompt-section">
+            <div class="prompt-card">
+                <div style="font-size: 11px; font-weight: 700; color: var(--stone-400); text-transform: uppercase; margin-bottom: 8px;">Image Prompt</div>
+                <div style="font-size: 13px; font-family: 'Playfair Display', serif;">${sloka.imagePrompt}</div>
+            </div>
+            <div class="prompt-card">
+                <div style="font-size: 11px; font-weight: 700; color: var(--stone-400); text-transform: uppercase; margin-bottom: 8px;">Video Prompt</div>
+                <div style="font-size: 13px; font-family: 'Playfair Display', serif;">${sloka.videoPrompt}</div>
+            </div>
+        </div>
+
+        <div class="sources-card">
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 24px;">
+                <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--orange-100); display: flex; align-items: center; justify-content: center; color: var(--orange-600);">🔗</div>
+                <div>
+                    <div style="font-weight: 500; font-size: 14px;">Sacred Sources</div>
+                    <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; color: var(--stone-400);">Deepen Your Journey</div>
+                </div>
+            </div>
+            ${sloka.referenceLinks.map(link => `
+                <a href="${link}" target="_blank" class="source-item">
+                    <div>
+                        <div style="font-weight: 500; font-size: 14px; color: var(--stone-700);">${getReferenceName(link)}</div>
+                        <div style="font-size: 10px; font-style: italic; font-family: 'Playfair Display', serif; color: var(--stone-400);">${getReferenceDescription(link)}</div>
+                    </div>
+                    <div style="color: var(--stone-200);">→</div>
+                </a>
+            `).join('')}
+        </div>
+
+        <div class="footer">
+            © ${new Date().getFullYear()} Krishna Whispers • Peace in Every Breath
+        </div>
+    </div>
+</body>
+</html>
+    `;
+
+    const blob = new Blob([htmlContent], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Krishna-Whispers-Ch${sloka.chapter}-V${sloka.verse}.html`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   };
 
   const getReferenceName = (url: string) => {
@@ -405,14 +678,23 @@ export default function App() {
                     <div className="text-stone-400 font-serif text-lg">
                       Chapter {sloka.chapter}, Verse {sloka.verse}
                     </div>
-                    <button 
-                      onClick={fetchSloka}
-                      disabled={loading}
-                      className="p-2 rounded-full hover:bg-stone-100 transition-colors text-stone-400 hover:text-orange-500 disabled:opacity-50"
-                      title="New Sloka"
-                    >
-                      <RefreshCw className={`w-5 h-5 ${loading ? 'animate-spin' : ''}`} />
-                    </button>
+                    <div className="flex gap-2">
+                      <button 
+                        onClick={handleDownload}
+                        className="p-2 rounded-full hover:bg-stone-100 transition-colors text-stone-400 hover:text-blue-500"
+                        title="Download as HTML"
+                      >
+                        <Download className="w-5 h-5" />
+                      </button>
+                      <button 
+                        onClick={fetchSloka}
+                        disabled={loading}
+                        className="p-2 rounded-full hover:bg-stone-100 transition-colors text-stone-400 hover:text-orange-500 disabled:opacity-50"
+                        title="New Sloka"
+                      >
+                        <RefreshCw className={`w-5 h-5 ${loading ? 'animate-spin' : ''}`} />
+                      </button>
+                    </div>
                   </div>
 
                   <div className="space-y-10">
