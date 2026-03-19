@@ -1,0 +1,102 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: {userId} (Firebase Auth UID)
+    // Fields:
+    //   - email: string (required)
+    //   - name: string (required)
+    //   - loginProvider: string (required)
+    //   - createdAt: timestamp (required)
+    //
+    // Collection: users/{userId}/history
+    // Document ID: auto-generated
+    // Fields:
+    //   - chapter: int (required)
+    //   - verse: int (required)
+    //   - sanskrit: string (required)
+    //   - meaning: string (required)
+    //   - reflection: string (optional)
+    //   - referenceLinks: list (optional)
+    //   - timestamp: timestamp (required)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidUserProfile(data) {
+      return hasRequiredFields(['email', 'name', 'loginProvider', 'createdAt']) &&
+             hasOnlyAllowedFields(['email', 'name', 'loginProvider', 'createdAt']) &&
+             data.email is string && isValidEmail(data.email) &&
+             data.name is string && data.name.size() > 0 && data.name.size() < 100 &&
+             data.loginProvider is string &&
+             data.createdAt is timestamp;
+    }
+
+    function isValidVerseHistory(data) {
+      return hasRequiredFields(['chapter', 'verse', 'sanskrit', 'meaning', 'timestamp']) &&
+             data.chapter is int && data.chapter >= 1 &&
+             data.verse is int && data.verse >= 1 &&
+             data.sanskrit is string && data.sanskrit.size() > 0 && data.sanskrit.size() < 2000 &&
+             data.meaning is string && data.meaning.size() > 0 && data.meaning.size() < 5000 &&
+             data.timestamp is timestamp;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // User profiles
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUserProfile(request.resource.data);
+      allow update: if isOwner(userId) && isValidUserProfile(request.resource.data);
+      
+      // History subcollection
+      match /history/{historyId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidVerseHistory(request.resource.data);
+        // History is append-only as per requirements
+        allow update, delete: if false;
+      }
+    }
+  }
+}
