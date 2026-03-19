@@ -5,8 +5,16 @@ import { getFirestore, collection, doc, setDoc, getDoc, addDoc, query, orderBy, 
 // Import the Firebase configuration
 import firebaseConfig from '../firebase-applet-config.json';
 
+// Use environment variable for API key if available to avoid hardcoding secrets
+const firebaseApiKey = import.meta.env.VITE_FIREBASE_API_KEY || firebaseConfig.apiKey;
+
+const finalConfig = {
+  ...firebaseConfig,
+  apiKey: firebaseApiKey
+};
+
 // Initialize Firebase SDK
-const app = initializeApp(firebaseConfig);
+const app = initializeApp(finalConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 
